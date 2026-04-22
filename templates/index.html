@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login / Register</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        padding: 32px;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e4e6eb;
+      }
+
+      .tabs button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: none;
+        font-size: 16px;
+        font-weight: 600;
+        color: #65676b;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: color 0.2s, border-color 0.2s;
+      }
+
+      .tabs button.active {
+        color: #1877f2;
+        border-bottom-color: #1877f2;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dddfe2;
+        border-radius: 6px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .form-group input:focus {
+        border-color: #1877f2;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 12px;
+        background: #1877f2;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .btn:hover {
+        background: #166fe5;
+      }
+
+      .btn-google {
+        width: 100%;
+        padding: 12px;
+        background: #fff;
+        color: #444;
+        border: 1px solid #dddfe2;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 12px;
+        transition: background 0.2s;
+      }
+
+      .btn-google:hover {
+        background: #f5f5f5;
+      }
+
+      .btn-logout {
+        width: 100%;
+        padding: 12px;
+        background: #dc2626;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 12px;
+        transition: background 0.2s;
+      }
+
+      .btn-logout:hover {
+        background: #b91c1c;
+      }
+
+      .message {
+        margin-top: 16px;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-align: center;
+        display: none;
+      }
+
+      .message.error {
+        display: block;
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      .message.success {
+        display: block;
+        background: #dcfce7;
+        color: #16a34a;
+      }
+
+      #logged-in-view {
+        display: none;
+        text-align: center;
+      }
+
+      #logged-in-view p {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      #logged-in-view span {
+        font-weight: 600;
+        color: #1877f2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- Login/Register view -->
+      <div id="auth-view">
+        <div class="tabs">
+          <button id="login-tab" class="active" onclick="showLogin()">Login</button>
+          <button id="register-tab" onclick="showRegister()">Register</button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" required />
+          </div>
+          <button type="submit" class="btn">Login</button>
+        </form>
+
+        <form id="register-form" style="display: none" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <input type="text" id="reg-username" name="username" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" name="email" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" name="password" required />
+          </div>
+          <button type="submit" class="btn">Register</button>
+        </form>
+
+        <button class="btn-google" onclick="loginWithGoogle()">
+          Sign in with Google
+        </button>
+      </div>
+
+      <!-- Logged-in view -->
+      <div id="logged-in-view">
+        <p>Logged in as <span id="user-email"></span></p>
+        <p style="font-size:13px; color:#65676b; margin-bottom:16px;">Port: <span id="port-display"></span></p>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+
+      <div id="message" class="message"></div>
+    </div>
+
+    <script>
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const loginTab = document.getElementById("login-tab");
+      const registerTab = document.getElementById("register-tab");
+      const messageDiv = document.getElementById("message");
+      const authView = document.getElementById("auth-view");
+      const loggedInView = document.getElementById("logged-in-view");
+
+      let pollInterval = null;
+
+      function showMessage(text, type) {
+        messageDiv.textContent = text;
+        messageDiv.className = "message " + type;
+      }
+
+      function clearMessage() {
+        messageDiv.className = "message";
+        messageDiv.textContent = "";
+      }
+
+      function showLogin() {
+        loginForm.style.display = "block";
+        registerForm.style.display = "none";
+        loginTab.classList.add("active");
+        registerTab.classList.remove("active");
+        clearMessage();
+      }
+
+      function showRegister() {
+        loginForm.style.display = "none";
+        registerForm.style.display = "block";
+        registerTab.classList.add("active");
+        loginTab.classList.remove("active");
+        clearMessage();
+      }
+
+      function loginWithGoogle() {
+        window.location.href = "/login/google";
+      }
+
+      function showLoggedInView(email) {
+        authView.style.display = "none";
+        loggedInView.style.display = "block";
+        document.getElementById("user-email").textContent = email;
+        document.getElementById("port-display").textContent = window.location.port || "80";
+        startPolling();
+      }
+
+      function showAuthView() {
+        authView.style.display = "block";
+        loggedInView.style.display = "none";
+        stopPolling();
+        clearMessage();
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollInterval = setInterval(checkSession, 3000);
+      }
+
+      function stopPolling() {
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+        }
+      }
+
+      async function checkSession() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          showAuthView();
+          return;
+        }
+        try {
+          const res = await fetch("/session/status", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const data = await res.json();
+          if (!data.active) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user_email");
+            showAuthView();
+            showMessage("You have been logged out.", "error");
+          }
+        } catch {
+          // network error — ignore, keep polling
+        }
+      }
+
+      async function handleLogout() {
+        const token = localStorage.getItem("token");
+        if (token) {
+          await fetch("/logout", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+          });
+        }
+        localStorage.removeItem("token");
+        localStorage.removeItem("user_email");
+        showAuthView();
+        showMessage("Logged out successfully.", "success");
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const formData = new FormData(loginForm);
+        try {
+          const res = await fetch("/login", { method: "POST", body: formData });
+          const data = await res.json();
+          if (res.ok) {
+            localStorage.setItem("token", data.access_token);
+            const email = formData.get("username");
+            localStorage.setItem("user_email", email);
+            showLoggedInView(email);
+          } else {
+            showMessage(data.detail, "error");
+          }
+        } catch {
+          showMessage("Something went wrong", "error");
+        }
+      }
+
+      async function handleRegister(e) {
+        e.preventDefault();
+        const formData = new FormData(registerForm);
+        try {
+          const res = await fetch("/register", { method: "POST", body: formData });
+          const data = await res.json();
+          if (res.ok) {
+            showMessage("Registration successful! Please login.", "success");
+            registerForm.reset();
+            setTimeout(showLogin, 1500);
+          } else {
+            showMessage(data.detail, "error");
+          }
+        } catch {
+          showMessage("Something went wrong", "error");
+        }
+      }
+
+      window.onload = () => {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+        const email = params.get("email");
+
+        if (token) {
+          localStorage.setItem("token", token);
+          if (email) localStorage.setItem("user_email", email);
+          window.history.replaceState({}, "", "/");
+        }
+
+        const savedToken = localStorage.getItem("token");
+        const savedEmail = localStorage.getItem("user_email") || "User";
+        if (savedToken) {
+          showLoggedInView(savedEmail);
+        }
+      };
+    </script>
+  </body>
+</html>
